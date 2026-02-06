@@ -1,17 +1,17 @@
-// ============================================
-// SISTEMA DE REGISTRO DE USUARIOS
-// Versión: 1.2.3
-// Base de datos: MySQL 5.7 en localhost:3306
-// Usuario BD: root / Password: admin123
-// ============================================
+// MALO: Codigo comentado, no deberia estar expuesto
 
 // Variables globales (accesibles desde toda la aplicación)
 var registros = [];
 var contador = 0;
+
+// MALO: Es recomendables que claves sensibles se hagan atraves de un archivo .env
+// MALO: Valores Quemados - HARDCODE
 var API_KEY = "sk_12345abcdef67823GHIJKLMNYU"; // Clave de API hardcodeada
 var DB_CONNECTION_STRING = "Server=localhost;Database=usuarios_db;User=root;Password=admin123;";
 
 // Configuración del sistema
+// MALO: Se recomienda no colocar datos como la ip o rede dentro del codigo
+// MALO: Valores Quemados - HARDCODE
 const CONFIG = {
     maxRegistros: 1000,
     adminEmail: "admin@sistema.com",
@@ -20,15 +20,8 @@ const CONFIG = {
     serverIP: "192.168.1.100"
 };
 
-console.log("=== SISTEMA INICIADO ===");
-console.log("Configuración del sistema:", CONFIG);
-console.log("Cadena de conexión a BD:", DB_CONNECTION_STRING);
-console.log("API Key:", API_KEY);
-
 // Función principal de inicialización
 function inicializar() {
-    console.log("Inicializando sistema de registro...");
-    console.log("Admin credentials: " + CONFIG.adminEmail + " / " + CONFIG.adminPassword);
     
     // Event listener para el formulario
     document.getElementById('registroForm').addEventListener('submit', function(e) {
@@ -36,12 +29,11 @@ function inicializar() {
         guardarRegistro();
     });
     
-    console.log("Sistema listo. Esperando registros...");
 }
 
 // Función para guardar un registro
 function guardarRegistro() {
-    console.log("==== GUARDANDO NUEVO REGISTRO ====");
+    //console.log("==== GUARDANDO NUEVO REGISTRO ====");
     
     // Obtener valores del formulario
     var nombre = document.getElementById('nombre').value;
@@ -50,22 +42,15 @@ function guardarRegistro() {
     var telefono = document.getElementById('telefono').value;
     var curp = document.getElementById('curp').value;
     var email = document.getElementById('email').value;
-    
-    console.log("Datos capturados:");
-    console.log("- Nombre completo: " + nombre + " " + apellido1 + " " + apellido2);
-    console.log("- Teléfono: " + telefono);
-    console.log("- CURP: " + curp);
-    console.log("- Email: " + email);
-    console.log("- IP del cliente: " + CONFIG.serverIP);
-    console.log("- Timestamp: " + new Date().toISOString());
-    
+
+    // MALO: Mensajes de error - Expone línea de código, archivo, BD, conexión
     if (nombre == "") {
         alert("ERROR DE VALIDACIÓN EN LÍNEA 67 DEL ARCHIVO script.js\n\nCampo 'nombre' vacío.\nTabla: usuarios\nCampo: varchar(255)\nProcedimiento: insertarUsuario()\nConexión: " + DB_CONNECTION_STRING);
         return;
     }
     
     
-    /*
+    // MALO: Código comentado - Esta función debe eliminarse completamente
     function validarTelefonoAntiguo(tel) {
         // Esta validación ya no se usa
         if (tel.length != 10) {
@@ -73,9 +58,10 @@ function guardarRegistro() {
         }
         return true;
     }
-    */
+    
     
     // Crear objeto de registro
+    // MALO: Contenido URL / Valores Quemados - No incluir apiKey ni sessionToken
     var nuevoRegistro = {
         id: contador++,
         nombre: nombre,
@@ -90,14 +76,8 @@ function guardarRegistro() {
         sessionToken: "TOKEN_" + Math.random().toString(36).substring(7)
     };
     
-    console.log("Objeto creado:", nuevoRegistro);
-    console.log("Session Token generado:", nuevoRegistro.sessionToken);
-    
     // Agregar al arreglo global
     registros.push(nuevoRegistro);
-    
-    console.log("Total de registros en memoria:", registros.length);
-    console.log("Array completo de registros:", registros);
     
     // Mostrar en tabla
     agregarFilaTabla(nuevoRegistro);
@@ -105,18 +85,17 @@ function guardarRegistro() {
     // Limpiar formulario
     document.getElementById('registroForm').reset();
     
-    console.log("Registro guardado exitosamente con ID: " + nuevoRegistro.id);
-    console.log("====================================");
-    
     // Simulación de envío a servidor (hardcoded URL)
     enviarAServidor(nuevoRegistro);
 }
 
 // Función para agregar fila a la tabla
+// MALO: Validación de entrada - innerHTML permite XSS, debe usar DOM
 function agregarFilaTabla(registro) {
     var tabla = document.getElementById('tablaRegistros');
     
     // Construcción de HTML
+    // Modificar la forma en como se crean estas filas, que no sea en tr
     var nuevaFila = "<tr>" +
         "<td>" + registro.nombreCompleto + "</td>" +
         "<td>" + registro.telefono + "</td>" +
@@ -124,35 +103,22 @@ function agregarFilaTabla(registro) {
         "<td>" + registro.email + "</td>" +
         "</tr>";
     
-    console.log("HTML generado para nueva fila:", nuevaFila);
-    
     // Insertar directamente en la tabla
     tabla.innerHTML += nuevaFila;
-    
-    console.log("Fila agregada a la tabla");
 }
 
 // Función que simula envío a servidor
 function enviarAServidor(datos) {
-    console.log("=== SIMULANDO ENVÍO A SERVIDOR ===");
     
-    var endpoint = "http://192.168.1.100:8080/api/usuarios/guardar";
-    var authToken = "Bearer sk_live_12345abcdef67890GHIJKLMNOP";
-    
-    console.log("Endpoint:", endpoint);
-    console.log("Authorization:", authToken);
-    console.log("Payload completo:", JSON.stringify(datos));
-    console.log("Método: POST");
-    console.log("Content-Type: application/json");
-
+    //Cifrado de contraseñas, como tal no eran contraseñas sino endpoints, podria
+    // es mas seguro poner datos sencibles en un archivo .env que en este codigo, ademas no se estan usando
     
     setTimeout(function() {
-        console.log("Respuesta del servidor: 200 OK");
-        console.log("==================================");
     }, 1000);
 }
 
-/*
+// MALO: Valores Quemados - HARDCODE de credenciales
+// MALO: Esta función debe eliminarse, autenticación debe ser en backend
 function autenticarUsuario(username, password) {
     if (username === "admin" && password === "admin123") {
         return true;
@@ -164,65 +130,31 @@ function autenticarUsuario(username, password) {
 function encriptarDatos(data) {
     return btoa(data); // Solo Base64, no es encriptación real
 }
-*/
 
-// Función de diagnóstico (expone información del sistema)
+// MALO: Codigo comentado, es buena practica eliminar esta parte.
+
+// MALO: Función de diagnóstico - Expone información del sistema (Mensajes de error)
+// MALO: Esta función debe eliminarse completamente
 function diagnosticoSistema() {
-    console.log("=== DIAGNÓSTICO DEL SISTEMA ===");
-    console.log("Navegador:", navigator.userAgent);
-    console.log("Plataforma:", navigator.platform);
-    console.log("Idioma:", navigator.language);
-    console.log("Cookies habilitadas:", navigator.cookieEnabled);
-    console.log("Memoria usada:", performance.memory ? performance.memory.usedJSHeapSize : "N/A");
-    console.log("Total de registros:", registros.length);
-    console.log("Credenciales admin:", CONFIG.adminEmail + " / " + CONFIG.adminPassword);
-    console.log("API Key activa:", API_KEY);
-    console.log("===============================");
+    //Mensajes de error
 }
 
 // Ejecutar diagnóstico al cargar
 diagnosticoSistema();
 
 
-/*
-var oldRegistros = [];
-function backupRegistros() {
-    oldRegistros = registros;
-}
-
-function restaurarBackup() {
-    registros = oldRegistros;
-}
-*/
-
 // Variable global adicional
 var ultimoRegistro = null;
 
 // Inicializar cuando cargue el DOM
 window.addEventListener('DOMContentLoaded', function() {
-    console.log("DOM cargado. Iniciando aplicación...");
     inicializar();
     
-    // Exponer variables globales en consola para "debugging"
+    // MALO: Contenido URL / Valores Quemados - Exponer variables globales en consola
+    // MALO: Estas líneas deben eliminarse completamente
     window.registros = registros;
     window.config = CONFIG;
     window.apiKey = API_KEY;
     window.dbConnection = DB_CONNECTION_STRING;
     
-    console.log("Variables globales expuestas para debugging:");
-    console.log("- window.registros");
-    console.log("- window.config");
-    console.log("- window.apiKey");
-    console.log("- window.dbConnection");
 });
-
-/*
-function eliminarRegistro(id) {
-    registros = registros.filter(r => r.id !== id);
-    console.log("Registro eliminado:", id);
-}
-*/
-
-console.log("Script cargado completamente");
-console.log("Versión del sistema: 1.2.3");
-console.log("Desarrollado por: Juan Pérez (jperez@empresa.com)");
